@@ -1,15 +1,13 @@
 date,home_team,away_team,market,model_prob,model_prob_pct,odds_prob_pct,fractional_odds,ev,kelly_stake_gbp,bookmaker
-2026-09-20 13:00:00+00:00,Manchester City,Sunderland,away,0.2992,29.9,10.0,9/1,1.9925,1.11,William Hill
-2026-09-19 14:00:00+00:00,Newcastle United,Hull City,away,0.3887,38.9,19.0,17/4,1.0404,1.22,Sky Bet
-2026-09-19 14:00:00+00:00,Brighton and Hove Albion,Arsenal,home,0.3852,38.5,21.1,15/4,0.8295,1.11,Paddy Power
-2026-09-20 13:00:00+00:00,Manchester City,Sunderland,draw,0.2873,28.7,17.4,19/4,0.6521,0.69,William Hill
-2026-09-20 15:30:00+00:00,Fulham,Manchester United,home,0.4263,42.6,29.4,12/5,0.4495,0.94,William Hill
-2026-09-19 16:30:00+00:00,Nottingham Forest,Coventry City,away,0.2748,27.5,20.0,4/1,0.3742,0.47,William Hill
-2026-09-20 13:00:00+00:00,Leeds United,Crystal Palace,away,0.2983,29.8,22.7,17/5,0.3124,0.46,Paddy Power
-2026-09-18 19:00:00+00:00,Brentford,Chelsea,home,0.4494,44.9,34.7,47/25,0.2942,0.78,Sky Bet
-2026-09-19 16:30:00+00:00,Nottingham Forest,Coventry City,under_2_5,0.6322,63.2,50.0,1/1,0.2645,1.32,William Hill
-2026-09-19 14:00:00+00:00,Everton,Ipswich Town,away,0.2917,29.2,23.1,333/100,0.263,0.39,Paddy Power
-2026-09-20 13:00:00+00:00,Manchester City,Sunderland,under_2_5,0.5218,52.2,41.7,7/5,0.2522,0.9,William Hill
-2026-09-19 11:30:00+00:00,Tottenham Hotspur,Aston Villa,under_2_5,0.6151,61.5,50.0,1/1,0.2301,1.15,Paddy Power
-2026-09-19 16:30:00+00:00,Nottingham Forest,Coventry City,draw,0.3173,31.7,26.0,57/20,0.2215,0.39,William Hill
-2026-09-19 14:00:00+00:00,Everton,Ipswich Town,over_2_5,0.6715,67.2,55.6,4/5,0.2088,1.3,Paddy Power
+2026-11-22 14:00:00+00:00,Hull City,Brighton and Hove Albion,home,0.3314,33.1,15.4,11/2,1.1539,1.05,Paddy Power
+2026-11-21 12:30:00+00:00,Manchester City,Fulham,away,0.2636,26.4,13.3,13/2,0.977,0.75,William Hill
+2026-11-21 17:30:00+00:00,Newcastle United,Arsenal,home,0.306,30.6,18.2,9/2,0.6831,0.76,Betway
+2026-11-21 15:00:00+00:00,Tottenham Hotspur,Ipswich Town,away,0.2715,27.2,17.4,19/4,0.561,0.59,William Hill
+2026-11-21 12:30:00+00:00,Manchester City,Fulham,draw,0.2886,28.9,19.0,17/4,0.5151,0.61,William Hill
+2026-11-22 16:30:00+00:00,Liverpool,Manchester United,under_2_5,0.6011,60.1,40.0,3/2,0.5026,1.68,Betway
+2026-11-21 12:30:00+00:00,Manchester City,Fulham,under_2_5,0.5428,54.3,40.0,3/2,0.3569,1.19,William Hill
+2026-11-21 17:30:00+00:00,Newcastle United,Arsenal,draw,0.3173,31.7,23.8,16/5,0.3328,0.52,Betway
+2026-11-21 17:30:00+00:00,Newcastle United,Arsenal,under_2_5,0.6235,62.4,47.6,11/10,0.3094,1.41,Betway
+2026-11-22 16:30:00+00:00,Liverpool,Manchester United,draw,0.3089,30.9,23.8,16/5,0.2975,0.46,Betway
+2026-11-21 15:00:00+00:00,Coventry City,Crystal Palace,home,0.5304,53.0,41.7,7/5,0.273,0.98,Betway
+2026-11-22 14:00:00+00:00,Hull City,Brighton and Hove Albion,draw,0.2757,27.6,22.2,7/2,0.2408,0.34,Paddy Power
