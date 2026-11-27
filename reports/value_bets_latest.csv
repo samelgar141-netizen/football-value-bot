@@ -1,8 +1,18 @@
 date,home_team,away_team,market,model_prob,model_prob_pct,odds_prob_pct,fractional_odds,ev,kelly_stake_gbp,bookmaker
-2026-11-29 14:05:00+00:00,Sunderland,Tottenham Hotspur,home,0.3914,39.1,26.7,11/4,0.4677,0.85,Sky Bet
-2026-11-29 14:05:00+00:00,Crystal Palace,Hull City,away,0.3689,36.9,25.6,29/10,0.4387,0.76,Betway
-2026-11-29 12:00:00+00:00,Everton,Liverpool,home,0.3175,31.8,22.2,7/2,0.4288,0.61,Paddy Power
-2026-11-28 17:30:00+00:00,Ipswich Town,Aston Villa,home,0.3888,38.9,28.6,5/2,0.3609,0.72,Betway
-2026-11-29 14:05:00+00:00,Sunderland,Tottenham Hotspur,under_2_5,0.6973,69.7,52.4,91/100,0.3319,1.82,Sky Bet
-2026-11-28 15:00:00+00:00,Leeds United,Coventry City,under_2_5,0.5887,58.9,45.5,6/5,0.2952,1.23,Unibet
-2026-11-28 15:00:00+00:00,Leeds United,Coventry City,draw,0.2747,27.5,22.2,7/2,0.2361,0.34,Unibet
+2026-12-02 20:15:00+00:00,Brentford,Arsenal,home,0.513,51.3,23.3,33/10,1.2058,1.83,Unibet
+2026-12-02 19:30:00+00:00,Hull City,Nottingham Forest,home,0.5323,53.2,25.0,3/1,1.129,1.88,Paddy Power
+2026-12-02 19:30:00+00:00,Manchester City,Leeds United,away,0.3228,32.3,19.2,21/5,0.6787,0.81,William Hill
+2026-11-29 14:05:00+00:00,Crystal Palace,Hull City,away,0.3871,38.7,25.3,59/20,0.5291,0.9,Betway
+2026-11-29 12:00:00+00:00,Everton,Liverpool,home,0.3201,32.0,22.2,7/2,0.4403,0.63,Paddy Power
+2026-11-29 14:05:00+00:00,Sunderland,Tottenham Hotspur,under_2_5,0.7326,73.3,52.4,91/100,0.3993,2.19,Betway
+2026-11-28 17:30:00+00:00,Ipswich Town,Aston Villa,home,0.3811,38.1,28.6,5/2,0.334,0.67,Paddy Power
+2026-12-02 19:30:00+00:00,Liverpool,Sunderland,away,0.2045,20.4,15.4,11/2,0.3295,0.3,William Hill
+2026-11-29 14:05:00+00:00,Sunderland,Tottenham Hotspur,home,0.3497,35.0,26.7,11/4,0.3114,0.57,Betway
+2026-12-02 20:15:00+00:00,Newcastle United,Manchester United,home,0.4998,50.0,38.2,81/50,0.3095,0.96,William Hill
+2026-12-02 20:15:00+00:00,Newcastle United,Manchester United,under_2_5,0.4959,49.6,38.2,81/50,0.2994,0.92,William Hill
+2026-12-02 20:15:00+00:00,Aston Villa,Everton,under_2_5,0.6027,60.3,47.6,11/10,0.2656,1.21,William Hill
+2026-12-02 19:30:00+00:00,Liverpool,Sunderland,draw,0.2613,26.1,21.1,15/4,0.2413,0.32,William Hill
+2026-11-28 15:00:00+00:00,Leeds United,Coventry City,under_2_5,0.5554,55.5,45.5,6/5,0.222,0.92,Unibet
+2026-11-27 20:00:00+00:00,Nottingham Forest,Chelsea,under_2_5,0.6073,60.7,50.0,1/1,0.2146,1.07,Paddy Power
+2026-11-29 14:05:00+00:00,Sunderland,Tottenham Hotspur,draw,0.3558,35.6,29.4,12/5,0.2096,0.44,Betway
+2026-12-02 19:30:00+00:00,Manchester City,Leeds United,draw,0.278,27.8,23.1,333/100,0.2035,0.31,William Hill
