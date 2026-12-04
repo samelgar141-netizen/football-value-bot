@@ -1,18 +1,6 @@
 date,home_team,away_team,market,model_prob,model_prob_pct,odds_prob_pct,fractional_odds,ev,kelly_stake_gbp,bookmaker
-2026-12-02 19:30:00+00:00,Liverpool,Sunderland,away,0.2032,20.3,9.1,10/1,1.2354,0.62,William Hill
-2026-12-02 19:30:00+00:00,Hull City,Nottingham Forest,home,0.5339,53.4,25.0,3/1,1.1356,1.89,Paddy Power
-2026-12-02 20:15:00+00:00,Brentford,Arsenal,home,0.5137,51.4,25.3,59/20,1.0292,1.74,Unibet
-2026-12-05 20:00:00+00:00,Brentford,Manchester City,home,0.533,53.3,30.8,9/4,0.7324,1.63,Unibet
-2026-12-05 15:00:00+00:00,Bournemouth,Hull City,away,0.2268,22.7,13.3,13/2,0.7011,0.54,Sky Bet
-2026-12-05 15:00:00+00:00,Manchester United,Coventry City,away,0.2748,27.5,16.7,5/1,0.6488,0.65,Betway
-2026-12-02 19:30:00+00:00,Manchester City,Leeds United,away,0.3185,31.8,19.6,41/10,0.6245,0.76,William Hill
-2026-12-02 19:30:00+00:00,Liverpool,Sunderland,draw,0.2606,26.1,16.7,5/1,0.5636,0.56,William Hill
-2026-12-05 15:00:00+00:00,Bournemouth,Hull City,draw,0.2875,28.7,19.0,17/4,0.5095,0.6,Sky Bet
-2026-12-06 16:30:00+00:00,Tottenham Hotspur,Arsenal,home,0.3993,39.9,27.8,13/5,0.4374,0.84,William Hill
-2026-12-05 15:00:00+00:00,Bournemouth,Hull City,under_2_5,0.5644,56.4,42.0,69/50,0.3433,1.24,Sky Bet
-2026-12-05 15:00:00+00:00,Aston Villa,Crystal Palace,under_2_5,0.5053,50.5,40.0,3/2,0.2634,0.88,William Hill
-2026-12-03 20:00:00+00:00,Tottenham Hotspur,Fulham,under_2_5,0.6316,63.2,50.0,1/1,0.2632,1.32,William Hill
-2026-12-06 14:00:00+00:00,Everton,Fulham,under_2_5,0.631,63.1,50.0,1/1,0.262,1.31,Betway
-2026-12-02 20:15:00+00:00,Newcastle United,Manchester United,under_2_5,0.4953,49.5,40.0,3/2,0.2382,0.79,William Hill
-2026-12-02 20:15:00+00:00,Aston Villa,Everton,under_2_5,0.6017,60.2,48.8,21/20,0.2334,1.11,Paddy Power
-2026-12-02 20:15:00+00:00,Newcastle United,Manchester United,home,0.502,50.2,41.7,7/5,0.2049,0.73,William Hill
+2026-12-05 15:00:00+00:00,Bournemouth,Hull City,away,0.23,23.0,13.3,13/2,0.7252,0.56,Betway
+2026-12-05 20:00:00+00:00,Brentford,Manchester City,home,0.5034,50.3,30.3,23/10,0.6613,1.44,Paddy Power
+2026-12-05 15:00:00+00:00,Manchester United,Coventry City,away,0.281,28.1,18.2,9/2,0.5454,0.61,Betway
+2026-12-06 16:30:00+00:00,Tottenham Hotspur,Arsenal,home,0.3823,38.2,25.0,3/1,0.529,0.88,Paddy Power
+2026-12-05 15:00:00+00:00,Bournemouth,Hull City,draw,0.3042,30.4,20.0,4/1,0.5212,0.65,Betway
