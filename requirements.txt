@@ -4,5 +4,3 @@ numpy
 scipy
 python-dotenv
 tabulate
-understat
-aiohttp
