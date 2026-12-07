@@ -149,6 +149,160 @@ def _check_data_staleness(stale_days=7):
     return warnings
 
 
+def _build_reconciliation_html():
+    """Return HTML for the Data Reconciliation tab: source coverage + per-team underlying stats."""
+    from models.poisson_model import _normalise_name
+
+    def _d(ts):
+        return '–' if pd.isna(ts) else str(ts.date())
+
+    def _n(v, dp=2):
+        return '–' if pd.isna(v) else f"{v:.{dp}f}"
+
+    results_path = config.RAW_DIR / f'results_{config.SEASON}.csv'
+    if not results_path.exists():
+        return '<p class="no-bets">Results data file not found — run python run_weekly.py.</p>'
+
+    res = pd.read_csv(results_path)
+    res['date'] = pd.to_datetime(res['date'], utc=True)
+    latest_result = res['date'].max()
+
+    # ── Source coverage ──────────────────────────────────────────────────
+    sources = [
+        ('Results (football-data.org)', results_path,                              'date'),
+        ('xG / shots (football-data.co.uk)', config.RAW_DIR / f'xg_data_{config.SEASON}.csv', 'date'),
+        ('Fixtures',                   config.RAW_DIR / 'fixtures.csv',            'date'),
+        ('Odds',                       config.ODDS_DIR / 'odds_latest.csv',        'commence_time'),
+        ('Bet ledger',                 config.LEDGER_DIR / 'bets.csv',             'date_placed'),
+    ]
+    source_rows = ''
+    for label, path, col in sources:
+        if not path.exists():
+            source_rows += f'<tr><td>{label}</td><td colspan="4" class="loss">File not found</td></tr>'
+            continue
+        try:
+            sdf = pd.read_csv(path)
+            dates = pd.to_datetime(sdf[col], utc=True, errors='coerce').dropna()
+            if dates.empty:
+                source_rows += f'<tr><td>{label}</td><td>{len(sdf)}</td><td>–</td><td>–</td><td>–</td></tr>'
+                continue
+            behind = (latest_result - dates.max()).days
+            behind_txt = f"{behind}d behind results" if behind > 0 else 'up to date'
+            cls = 'loss' if behind > 7 else ''
+            source_rows += (
+                f'<tr><td>{label}</td><td>{len(sdf)}</td><td>{_d(dates.min())}</td>'
+                f'<td>{_d(dates.max())}</td><td class="{cls}">{behind_txt}</td></tr>'
+            )
+        except Exception as e:
+            source_rows += f'<tr><td>{label}</td><td colspan="4" class="loss">Could not read: {e}</td></tr>'
+
+    # ── Merge results with xG/shots (same keys the model uses) ──────────
+    xg_path = config.RAW_DIR / f'xg_data_{config.SEASON}.csv'
+    xg_cols = ['xg_home', 'xg_away', 'shots_home', 'shots_away',
+               'shots_on_target_home', 'shots_on_target_away']
+    res['_k_date'] = res['date'].dt.date.astype(str)
+    res['_k_home'] = res['home_team'].map(_normalise_name)
+    res['_k_away'] = res['away_team'].map(_normalise_name)
+    keys = ['_k_date', '_k_home', '_k_away']
+    unmatched_xg = None
+    if xg_path.exists():
+        xg = pd.read_csv(xg_path)
+        xg['_k_date'] = pd.to_datetime(xg['date']).dt.date.astype(str)
+        xg['_k_home'] = xg['home_team'].map(_normalise_name)
+        xg['_k_away'] = xg['away_team'].map(_normalise_name)
+        xg = xg.drop_duplicates(subset=keys)
+        merged = res.merge(xg[keys + xg_cols], on=keys, how='left')
+        res_keys = set(map(tuple, res[keys].values))
+        unmatched_xg = sum(1 for k in map(tuple, xg[keys].values) if k not in res_keys)
+    else:
+        merged = res.copy()
+        for c in xg_cols:
+            merged[c] = float('nan')
+
+    # ── Per-team stats ───────────────────────────────────────────────────
+    ratings = pd.DataFrame()
+    ts_path = config.PROCESSED_DIR / 'team_stats.csv'
+    if ts_path.exists():
+        ratings = pd.read_csv(ts_path).set_index('team')
+
+    def _avg(home, away, hcol, acol):
+        return pd.concat([home[hcol], away[acol]]).mean()
+
+    team_rows = ''
+    teams = sorted(set(merged['home_team']) | set(merged['away_team']))
+    for t in teams:
+        home = merged[merged['home_team'] == t]
+        away = merged[merged['away_team'] == t]
+        n = len(home) + len(away)
+        hx = home[home['xg_home'].notna()]
+        ax = away[away['xg_away'].notna()]
+        n_xg = len(hx) + len(ax)
+        coverage = n_xg / n * 100 if n else 0
+        cov_cls = 'loss' if coverage < 90 else ''
+        all_dates = pd.concat([home['date'], away['date']])
+        xg_dates = pd.concat([hx['date'], ax['date']])
+
+        gf  = _avg(home, away, 'home_goals', 'away_goals')
+        ga  = _avg(home, away, 'away_goals', 'home_goals')
+        xgf = _avg(hx, ax, 'xg_home', 'xg_away')
+        xga = _avg(hx, ax, 'xg_away', 'xg_home')
+        sf  = _avg(hx, ax, 'shots_home', 'shots_away')
+        sotf = _avg(hx, ax, 'shots_on_target_home', 'shots_on_target_away')
+        sota = _avg(hx, ax, 'shots_on_target_away', 'shots_on_target_home')
+
+        if t in ratings.index:
+            r = ratings.loc[t]
+            rate = ''.join(f"<td>{r[c]:.3f}</td>" for c in
+                           ['home_attack', 'home_defence', 'away_attack', 'away_defence'])
+        else:
+            rate = '<td>–</td>' * 4
+
+        team_rows += (
+            f"<tr><td>{t}</td><td>{n}</td><td>{_d(all_dates.min())}</td><td>{_d(all_dates.max())}</td>"
+            f"<td>{n_xg}</td><td class=\"{cov_cls}\">{coverage:.0f}%</td><td>{_d(xg_dates.min())}</td><td>{_d(xg_dates.max())}</td>"
+            f"<td>{_n(gf)}</td><td>{_n(ga)}</td><td>{_n(xgf)}</td><td>{_n(xga)}</td>"
+            f"<td>{_n(sf, 1)}</td><td>{_n(sotf, 1)}</td><td>{_n(sota, 1)}</td>{rate}</tr>"
+        )
+
+    check_html = ''
+    if unmatched_xg is not None:
+        cls = 'loss' if unmatched_xg else 'win'
+        check_html = (
+            f'<p class="recon-note">xG rows with no matching result: '
+            f'<span class="{cls}">{unmatched_xg}</span> '
+            '(non-zero usually means a team-name or date mismatch between sources).</p>'
+        )
+
+    return f"""
+  <section>
+    <h2>Data Sources</h2>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Source</th><th>Rows</th><th>Earliest entry</th><th>Most recent entry</th><th>Freshness</th></tr></thead>
+      <tbody>{source_rows}</tbody>
+    </table>
+    </div>
+    {check_html}
+  </section>
+  <section>
+    <h2>Underlying Stats by Team</h2>
+    <p class="recon-note">Per-game averages from this season's results. xG, shots and SoT averages use only matches matched to the xG/shots source.
+    Ratings are the blended model outputs (1.0 = league average; for defence, lower is better).</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr>
+        <th>Team</th><th>Matches</th><th>First match</th><th>Last match</th>
+        <th>xG matches</th><th>xG coverage</th><th>First xG</th><th>Last xG</th>
+        <th>Goals For</th><th>Goals Ag.</th><th>xG For</th><th>xG Ag.</th>
+        <th>Shots For</th><th>SoT For</th><th>SoT Ag.</th>
+        <th>Home Att</th><th>Home Def</th><th>Away Att</th><th>Away Def</th>
+      </tr></thead>
+      <tbody>{team_rows}</tbody>
+    </table>
+    </div>
+  </section>"""
+
+
 def generate_html_report(value_bets_df=None):
     """Generate an HTML dashboard from the settled bets ledger and upcoming value bets."""
     ledger_path = config.LEDGER_DIR / 'bets.csv'
@@ -278,6 +432,11 @@ def generate_html_report(value_bets_df=None):
     pl_colour = '#22c55e' if total_pl >= 0 else '#ef4444'
     pl_str    = f"+£{total_pl:.2f}" if total_pl >= 0 else f"-£{abs(total_pl):.2f}"
 
+    try:
+        recon_html = _build_reconciliation_html()
+    except Exception as e:
+        recon_html = f'<p class="no-bets">Reconciliation unavailable: {e}</p>'
+
     stale_warnings = _check_data_staleness(stale_days=7)
     stale_banner_html = ''
     if stale_warnings:
@@ -349,6 +508,8 @@ def generate_html_report(value_bets_df=None):
   .stale-banner {{ background: #422006; border: 1px solid #d97706; border-radius: 8px;
                    padding: 0.9rem 1.2rem; margin-bottom: 1.5rem; color: #fcd34d;
                    font-size: 0.85rem; }}
+  .table-scroll {{ overflow-x: auto; }}
+  .recon-note {{ color: #94a3b8; font-size: 0.8rem; margin: 0.6rem 0 1rem; }}
   .stale-banner strong {{ display: block; margin-bottom: 0.4rem; font-size: 0.9rem; }}
   .stale-banner ul {{ padding-left: 1.2rem; }}
   .stale-banner li {{ margin-top: 0.25rem; }}
@@ -368,6 +529,7 @@ def generate_html_report(value_bets_df=None):
 <div class="tab-nav">
   <button class="tab-btn active" onclick="showTab('pl')">P&amp;L Dashboard</button>
   <button class="tab-btn" onclick="showTab('upcoming')">Upcoming Bets</button>
+  <button class="tab-btn" onclick="showTab('recon')">Data Reconciliation</button>
 </div>
 
 <!-- ── P&L Dashboard tab ─────────────────────────────────────────────── -->
@@ -459,6 +621,11 @@ def generate_html_report(value_bets_df=None):
     {'<table><thead><tr><th>Date</th><th>Fixture</th><th>Market</th><th>Odds (UK)</th><th>Odds Prob %</th><th>Model %</th><th>EV</th><th>Kelly £</th><th>Bookmaker</th><th>Place?</th></tr></thead><tbody>' + prospective_rows + '</tbody></table>' if prospective_rows else '<p class="no-bets">No upcoming value bets found. Run python run_weekly.py to refresh.</p>'}
   </section>
 
+</div>
+
+<!-- ── Data Reconciliation tab ───────────────────────────────────────── -->
+<div id="tab-recon" class="tab-panel">
+{recon_html}
 </div>
 
 <p class="footer">Football Value Bot &mdash; Poisson model with recency weighting &amp; Dixon-Coles correction</p>
