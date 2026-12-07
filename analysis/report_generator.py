@@ -60,7 +60,7 @@ def _print_console_report(df):
     print()
     print("=" * 70)
     print(f"  VALUE BET REPORT — {date.today().strftime('%d %B %Y')}")
-    print(f"  Bankroll: £{config.BANKROLL:,.0f}  |  EV threshold: {config.MIN_EV_THRESHOLD:.0%}")
+    print(f"  Staking bankroll: £{config.STAKING_BANKROLL:,.0f}  |  Kelly: {config.MAX_KELLY_FRACTION:.0%}  |  EV threshold: {config.MIN_EV_THRESHOLD:.0%}")
     print("=" * 70)
 
     if df.empty:

@@ -117,7 +117,7 @@ def find_value_bets(predictions_df, odds_df):
                 continue
             stake = kelly_stake(
                 model_prob, odds_val,
-                config.BANKROLL, config.MAX_KELLY_FRACTION,
+                config.STAKING_BANKROLL, config.MAX_KELLY_FRACTION,
             )
             rows.append({
                 'date':             row.get('date', row.get('date_odds', '')),
