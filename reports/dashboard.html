@@ -56,6 +56,12 @@
   .copy-confirm { color: #22c55e; font-size: 0.85rem; display: none; }
   .no-bets { color: #64748b; font-style: italic; padding: 1rem 0; }
   .footer { text-align: center; color: #475569; font-size: 0.8rem; margin-top: 1rem; }
+  .stale-banner { background: #422006; border: 1px solid #d97706; border-radius: 8px;
+                   padding: 0.9rem 1.2rem; margin-bottom: 1.5rem; color: #fcd34d;
+                   font-size: 0.85rem; }
+  .stale-banner strong { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; }
+  .stale-banner ul { padding-left: 1.2rem; }
+  .stale-banner li { margin-top: 0.25rem; }
   .instruction { background: #1e3a5f; border: 1px solid #1d4ed8; border-radius: 8px;
                   padding: 1rem 1.2rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: #93c5fd; }
   .instruction code { background: #0f172a; padding: 0.1rem 0.4rem; border-radius: 4px;
@@ -67,6 +73,11 @@
 <body>
 <h1>Football Value Bot</h1>
 <p class="subtitle">Generated 07 December 2026 &nbsp;|&nbsp; Starting bankroll: £20 &nbsp;|&nbsp; EV threshold: 20%</p>
+
+<div class="stale-banner">
+  <strong>⚠ Data Freshness Warning</strong>
+  <ul><li>xG data is 77 days behind results (last xG: 2026-09-20, last result: 2026-12-06). Understat fetch may have failed.</li></ul>
+</div>
 
 <div class="tab-nav">
   <button class="tab-btn active" onclick="showTab('pl')">P&amp;L Dashboard</button>
@@ -1138,34 +1149,34 @@
             <td>AWAY</td>
             <td>21/5</td>
             <td>19.2%</td>
-            <td>26.9%</td>
-            <td>40%</td>
-            <td>£0.47</td>
+            <td>25.4%</td>
+            <td>32%</td>
+            <td>£0.38</td>
             <td>Paddy Power</td>
             <td><button class="bet-btn" data-idx="1" onclick="toggleBet(this)">No</button></td>
         </tr>
         <tr id="prow-2">
-            <td>2026-12-12</td>
-            <td>Ipswich Town v Newcastle United</td>
-            <td>HOME</td>
-            <td>5/2</td>
-            <td>28.6%</td>
-            <td>36.4%</td>
-            <td>27%</td>
-            <td>£0.55</td>
-            <td>Paddy Power</td>
-            <td><button class="bet-btn" data-idx="2" onclick="toggleBet(this)">No</button></td>
-        </tr>
-        <tr id="prow-3">
             <td>2026-12-13</td>
             <td>Arsenal v Bournemouth</td>
             <td>AWAY</td>
             <td>17/4</td>
             <td>19.0%</td>
-            <td>23.7%</td>
-            <td>24%</td>
-            <td>£0.29</td>
+            <td>24.6%</td>
+            <td>29%</td>
+            <td>£0.34</td>
             <td>William Hill</td>
+            <td><button class="bet-btn" data-idx="2" onclick="toggleBet(this)">No</button></td>
+        </tr>
+        <tr id="prow-3">
+            <td>2026-12-12</td>
+            <td>Ipswich Town v Newcastle United</td>
+            <td>HOME</td>
+            <td>5/2</td>
+            <td>28.6%</td>
+            <td>36.3%</td>
+            <td>27%</td>
+            <td>£0.54</td>
+            <td>Paddy Power</td>
             <td><button class="bet-btn" data-idx="3" onclick="toggleBet(this)">No</button></td>
         </tr></tbody></table>
   </section>
@@ -1301,7 +1312,7 @@ function setBarAxis(mode) {
 }
 
 // ── Prospective bets ─────────────────────────────────────────────────────
-const prospectiveBets = [{"date": "2026-12-13", "home_team": "Coventry City", "away_team": "Aston Villa", "market": "home", "odds": 3.6, "odds_prob_pct": 27.8, "fractional_odds": "13/5", "model_prob": 0.4351, "ev": 0.5665, "kelly": 1.09, "bookmaker": "William Hill"}, {"date": "2026-12-12", "home_team": "Manchester City", "away_team": "Chelsea", "market": "away", "odds": 5.2, "odds_prob_pct": 19.2, "fractional_odds": "21/5", "model_prob": 0.269, "ev": 0.3987, "kelly": 0.47, "bookmaker": "Paddy Power"}, {"date": "2026-12-12", "home_team": "Ipswich Town", "away_team": "Newcastle United", "market": "home", "odds": 3.5, "odds_prob_pct": 28.6, "fractional_odds": "5/2", "model_prob": 0.3638, "ev": 0.2732, "kelly": 0.55, "bookmaker": "Paddy Power"}, {"date": "2026-12-13", "home_team": "Arsenal", "away_team": "Bournemouth", "market": "away", "odds": 5.25, "odds_prob_pct": 19.0, "fractional_odds": "17/4", "model_prob": 0.2366, "ev": 0.2423, "kelly": 0.29, "bookmaker": "William Hill"}];
+const prospectiveBets = [{"date": "2026-12-13", "home_team": "Coventry City", "away_team": "Aston Villa", "market": "home", "odds": 3.6, "odds_prob_pct": 27.8, "fractional_odds": "13/5", "model_prob": 0.4354, "ev": 0.5675, "kelly": 1.09, "bookmaker": "William Hill"}, {"date": "2026-12-12", "home_team": "Manchester City", "away_team": "Chelsea", "market": "away", "odds": 5.2, "odds_prob_pct": 19.2, "fractional_odds": "21/5", "model_prob": 0.2542, "ev": 0.3218, "kelly": 0.38, "bookmaker": "Paddy Power"}, {"date": "2026-12-13", "home_team": "Arsenal", "away_team": "Bournemouth", "market": "away", "odds": 5.25, "odds_prob_pct": 19.0, "fractional_odds": "17/4", "model_prob": 0.2456, "ev": 0.2895, "kelly": 0.34, "bookmaker": "William Hill"}, {"date": "2026-12-12", "home_team": "Ipswich Town", "away_team": "Newcastle United", "market": "home", "odds": 3.5, "odds_prob_pct": 28.6, "fractional_odds": "5/2", "model_prob": 0.3631, "ev": 0.2709, "kelly": 0.54, "bookmaker": "Paddy Power"}];
 const selected = new Set();
 
 function toggleBet(btn) {
