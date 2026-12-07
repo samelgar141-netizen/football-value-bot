@@ -103,27 +103,27 @@ def compute_team_stats(results_df, xg_df=None):
     # Per-match blended signals (each term normalised → average team ≈ 1.0)
     # Attack: 35% goals + 35% xG + 20% SoT + 10% total shots
     df['attack_signal_home'] = (
-        (df['home_goals'] / avg_goals_home)              * 0.35 +
+        (df['home_goals'] / avg_goals_home)              * 0.50 +
         (df['xg_home']    / avg_xg_home)                 * 0.35 +
-        (df['shots_on_target_home'] / avg_sot_home)      * 0.20 +
-        (df['shots_home'] / avg_shots_home)              * 0.10
+        (df['shots_on_target_home'] / avg_sot_home)      * 0.10 +
+        (df['shots_home'] / avg_shots_home)              * 0.05
     )
     df['attack_signal_away'] = (
-        (df['away_goals'] / avg_goals_away)              * 0.35 +
+        (df['away_goals'] / avg_goals_away)              * 0.50 +
         (df['xg_away']    / avg_xg_away)                 * 0.35 +
-        (df['shots_on_target_away'] / avg_sot_away)      * 0.20 +
-        (df['shots_away'] / avg_shots_away)              * 0.10
+        (df['shots_on_target_away'] / avg_sot_away)      * 0.10 +
+        (df['shots_away'] / avg_shots_away)              * 0.05
     )
-    # Defence: 40% goals + 40% xG + 20% SoT conceded (no shots conceded — shots is attack proxy)
+    # Defence: 50% goals + 35% xG + 15% SoT conceded (no shots conceded — shots is attack proxy)
     df['defence_signal_home'] = (
-        (df['away_goals'] / avg_goals_away)              * 0.40 +
-        (df['xg_away']    / avg_xg_away)                 * 0.40 +
-        (df['shots_on_target_away'] / avg_sot_away)      * 0.20
+        (df['away_goals'] / avg_goals_away)              * 0.50 +
+        (df['xg_away']    / avg_xg_away)                 * 0.35 +
+        (df['shots_on_target_away'] / avg_sot_away)      * 0.15
     )
     df['defence_signal_away'] = (
-        (df['home_goals'] / avg_goals_home)              * 0.40 +
-        (df['xg_home']    / avg_xg_home)                 * 0.40 +
-        (df['shots_on_target_home'] / avg_sot_home)      * 0.20
+        (df['home_goals'] / avg_goals_home)              * 0.50 +
+        (df['xg_home']    / avg_xg_home)                 * 0.35 +
+        (df['shots_on_target_home'] / avg_sot_home)      * 0.15
     )
 
     teams = sorted(set(df['home_team'].unique()) | set(df['away_team'].unique()))
