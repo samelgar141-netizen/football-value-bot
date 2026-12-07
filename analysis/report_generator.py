@@ -80,6 +80,75 @@ def _print_console_report(df):
     print()
 
 
+def _check_data_staleness(stale_days=7):
+    """Return list of warning strings for data sources more than stale_days behind results."""
+    from datetime import timezone as _tz
+    warnings = []
+
+    results_path = config.RAW_DIR / f'results_{config.SEASON}.csv'
+    most_recent_result = None
+
+    if not results_path.exists():
+        warnings.append("Results data file not found.")
+        return warnings
+
+    try:
+        rdf = pd.read_csv(results_path)
+        rdf['date'] = pd.to_datetime(rdf['date'], utc=True)
+        most_recent_result = rdf['date'].max()
+        days_since = (pd.Timestamp.now(tz='UTC') - most_recent_result).days
+        if days_since > stale_days:
+            warnings.append(
+                f"Results data is {days_since} days old "
+                f"(last result: {most_recent_result.date()}). "
+                "football-data.org fetch may have failed."
+            )
+    except Exception as e:
+        warnings.append(f"Results data could not be read: {e}")
+        return warnings
+
+    xg_path = config.RAW_DIR / f'xg_data_{config.SEASON}.csv'
+    if not xg_path.exists():
+        warnings.append("xG data file not found — model is running on goals only.")
+    else:
+        try:
+            xdf = pd.read_csv(xg_path)
+            xdf['date'] = pd.to_datetime(xdf['date'], utc=True)
+            most_recent_xg = xdf['date'].max()
+            if most_recent_result is not None:
+                days_behind = (most_recent_result - most_recent_xg).days
+                if days_behind > stale_days:
+                    warnings.append(
+                        f"xG data is {days_behind} days behind results "
+                        f"(last xG: {most_recent_xg.date()}, "
+                        f"last result: {most_recent_result.date()}). "
+                        "Understat fetch may have failed."
+                    )
+        except Exception as e:
+            warnings.append(f"xG data could not be read: {e}")
+
+    odds_path = config.ODDS_DIR / 'odds_latest.csv'
+    if not odds_path.exists():
+        warnings.append("Odds data file not found.")
+    else:
+        try:
+            odf = pd.read_csv(odds_path)
+            odf['commence_time'] = pd.to_datetime(odf['commence_time'], utc=True)
+            most_recent_odds = odf['commence_time'].max()
+            if most_recent_result is not None:
+                days_behind = (most_recent_result - most_recent_odds).days
+                if days_behind > stale_days:
+                    warnings.append(
+                        f"Odds data is {days_behind} days behind results "
+                        f"(latest odds fixture: {most_recent_odds.date()}). "
+                        "The Odds API fetch may have failed."
+                    )
+        except Exception as e:
+            warnings.append(f"Odds data could not be read: {e}")
+
+    return warnings
+
+
 def generate_html_report(value_bets_df=None):
     """Generate an HTML dashboard from the settled bets ledger and upcoming value bets."""
     ledger_path = config.LEDGER_DIR / 'bets.csv'
@@ -209,6 +278,16 @@ def generate_html_report(value_bets_df=None):
     pl_colour = '#22c55e' if total_pl >= 0 else '#ef4444'
     pl_str    = f"+£{total_pl:.2f}" if total_pl >= 0 else f"-£{abs(total_pl):.2f}"
 
+    stale_warnings = _check_data_staleness(stale_days=7)
+    stale_banner_html = ''
+    if stale_warnings:
+        items_html = ''.join(f'<li>{w}</li>' for w in stale_warnings)
+        stale_banner_html = f"""
+<div class="stale-banner">
+  <strong>⚠ Data Freshness Warning</strong>
+  <ul>{items_html}</ul>
+</div>"""
+
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -267,6 +346,12 @@ def generate_html_report(value_bets_df=None):
   .copy-confirm {{ color: #22c55e; font-size: 0.85rem; display: none; }}
   .no-bets {{ color: #64748b; font-style: italic; padding: 1rem 0; }}
   .footer {{ text-align: center; color: #475569; font-size: 0.8rem; margin-top: 1rem; }}
+  .stale-banner {{ background: #422006; border: 1px solid #d97706; border-radius: 8px;
+                   padding: 0.9rem 1.2rem; margin-bottom: 1.5rem; color: #fcd34d;
+                   font-size: 0.85rem; }}
+  .stale-banner strong {{ display: block; margin-bottom: 0.4rem; font-size: 0.9rem; }}
+  .stale-banner ul {{ padding-left: 1.2rem; }}
+  .stale-banner li {{ margin-top: 0.25rem; }}
   .instruction {{ background: #1e3a5f; border: 1px solid #1d4ed8; border-radius: 8px;
                   padding: 1rem 1.2rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: #93c5fd; }}
   .instruction code {{ background: #0f172a; padding: 0.1rem 0.4rem; border-radius: 4px;
@@ -278,6 +363,7 @@ def generate_html_report(value_bets_df=None):
 <body>
 <h1>Football Value Bot</h1>
 <p class="subtitle">Generated {date.today().strftime('%d %B %Y')} &nbsp;|&nbsp; Starting bankroll: £{config.BANKROLL} &nbsp;|&nbsp; EV threshold: {config.MIN_EV_THRESHOLD:.0%}</p>
+{stale_banner_html}
 
 <div class="tab-nav">
   <button class="tab-btn active" onclick="showTab('pl')">P&amp;L Dashboard</button>
