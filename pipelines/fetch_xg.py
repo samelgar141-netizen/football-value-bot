@@ -1,127 +1,121 @@
+import io
 import re
-import json
 
 import pandas as pd
 import requests
 
 import config
 
-_LEAGUE_URL = 'https://understat.com/league/EPL/{}'
-_MATCH_URL  = 'https://understat.com/match/{}'
+_FBREF_URL = (
+    'https://fbref.com/en/comps/9/schedule/'
+    'Premier-League-Scores-and-Fixtures'
+)
 _HEADERS = {
     'User-Agent': (
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
         'AppleWebKit/537.36 (KHTML, like Gecko) '
         'Chrome/120.0.0.0 Safari/537.36'
     ),
+    'Accept': 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.9',
 }
-_MAX_SHOT_MATCHES = 50   # cap to avoid hammering the site
+
+# FBref uses abbreviated names; map to standard names for the merge
+_NAME_MAP = {
+    'Manchester Utd':  'Manchester United',
+    'Newcastle Utd':   'Newcastle United',
+    'Sheffield Utd':   'Sheffield United',
+    "Nott'ham Forest": 'Nottingham Forest',
+    'Wolves':          'Wolverhampton Wanderers',
+    'Tottenham':       'Tottenham Hotspur',
+    'Brighton':        'Brighton & Hove Albion',
+    'West Ham':        'West Ham United',
+    'Bournemouth':     'AFC Bournemouth',
+    'Spurs':           'Tottenham Hotspur',
+}
 
 
-def _extract_var(html, var_name):
-    """Pull JSON embedded as: var NAME = JSON.parse('...') in a script tag."""
-    pattern = rf"var {var_name}\s*=\s*JSON\.parse\('(.+?)'\)"
-    m = re.search(pattern, html, re.DOTALL)
-    if not m:
-        return None
-    # The string is JSON with unicode escapes — decode then parse
-    raw = m.group(1).encode('raw_unicode_escape').decode('unicode_escape')
-    return json.loads(raw)
-
-
-def _fetch_html(url):
-    r = requests.get(url, headers=_HEADERS, timeout=30)
-    r.raise_for_status()
-    return r.text
-
-
-def _fetch_match_shots(match_id):
-    """Return (shots_home, shots_away, sot_home, sot_away) or (None,)*4 on failure."""
-    try:
-        html = _fetch_html(_MATCH_URL.format(match_id))
-        shots_data = _extract_var(html, 'shotsData')
-        if not shots_data:
-            return None, None, None, None
-        shots_h = shots_data.get('h', [])
-        shots_a = shots_data.get('a', [])
-        sot_results = {'Goal', 'SavedShot'}
-        return (
-            len(shots_h),
-            len(shots_a),
-            sum(1 for s in shots_h if s.get('result') in sot_results),
-            sum(1 for s in shots_a if s.get('result') in sot_results),
-        )
-    except Exception as e:
-        print(f"  fetch_xg: shots unavailable for match {match_id} — {e}")
-        return None, None, None, None
+def _normalise_fbref_name(name):
+    return _NAME_MAP.get(str(name).strip(), str(name).strip())
 
 
 def fetch_xg_data():
-    season_year = int('20' + config.SEASON[:2])
-    url = _LEAGUE_URL.format(season_year)
+    print(f"  fetch_xg: fetching from FBref…")
+    r = requests.get(_FBREF_URL, headers=_HEADERS, timeout=30)
+    r.raise_for_status()
 
-    print(f"  fetch_xg: scraping {url}")
-    html = _fetch_html(url)
+    # FBref schedule table — first table on the page
+    tables = pd.read_html(io.StringIO(r.text))
+    if not tables:
+        raise RuntimeError("fetch_xg_data: no tables found on FBref schedule page.")
 
-    dates_data = _extract_var(html, 'datesData')
-    if not dates_data:
+    df = tables[0].copy()
+
+    # Flatten multi-level columns if present
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = [
+            ' '.join(str(c) for c in col if 'Unnamed' not in str(c)).strip()
+            for col in df.columns
+        ]
+
+    # Drop header-repeat rows FBref inserts every 20 rows
+    df = df[df.get('Date', df.iloc[:, 0]) != 'Date'].reset_index(drop=True)
+
+    # Identify xG columns: FBref names them 'xG' and 'xG.1' after dedup
+    xg_cols = [c for c in df.columns if re.fullmatch(r'xG(\.\d+)?', str(c))]
+    if len(xg_cols) < 2:
         raise RuntimeError(
-            f"fetch_xg_data: could not extract datesData from {url}. "
-            "Understat may have changed their page structure."
+            f"fetch_xg_data: expected 2 xG columns on FBref page, found: {xg_cols}. "
+            "FBref may have changed their table structure."
         )
+    xg_home_col, xg_away_col = xg_cols[0], xg_cols[1]
 
-    # Only finished matches have xG
-    finished = [m for m in dates_data if m.get('isResult')]
-    if not finished:
+    # Find score column (contains '–' en-dash for played matches)
+    score_col = next(
+        (c for c in df.columns if df[c].astype(str).str.contains('–', na=False).any()),
+        None
+    )
+    if score_col is None:
+        raise RuntimeError("fetch_xg_data: could not locate score column on FBref page.")
+
+    # Keep only played matches (have an xG value)
+    df['_xg_h'] = pd.to_numeric(df[xg_home_col], errors='coerce')
+    df['_xg_a'] = pd.to_numeric(df[xg_away_col], errors='coerce')
+    played = df[df['_xg_h'].notna() & df['_xg_a'].notna()].copy()
+
+    if played.empty:
         raise RuntimeError(
-            "fetch_xg_data: no finished matches found in Understat data. "
+            "fetch_xg_data: no finished matches with xG data found on FBref. "
             "Season may not have started yet."
         )
 
-    print(f"  fetch_xg: {len(finished)} finished matches found — fetching shot data for the most recent {_MAX_SHOT_MATCHES}…")
+    # Find home/away team columns
+    home_col = next(c for c in df.columns if str(c).lower() == 'home')
+    away_col = next(c for c in df.columns if str(c).lower() == 'away')
+    date_col = next(c for c in df.columns if str(c).lower() == 'date')
 
-    # Fetch per-match shots for the most recent N matches (rate-limit friendly)
-    shot_cache = {}
-    recent = sorted(finished, key=lambda m: m.get('datetime', ''), reverse=True)[:_MAX_SHOT_MATCHES]
-    for i, m in enumerate(recent, 1):
-        mid = m.get('id')
-        if mid:
-            shot_cache[mid] = _fetch_match_shots(mid)
-        if i % 10 == 0:
-            print(f"    shots fetched: {i}/{len(recent)}")
+    result = pd.DataFrame({
+        'date':                   played[date_col].values,
+        'home_team':              played[home_col].map(_normalise_fbref_name).values,
+        'away_team':              played[away_col].map(_normalise_fbref_name).values,
+        'xg_home':                played['_xg_h'].values,
+        'xg_away':                played['_xg_a'].values,
+        # FBref schedule page doesn't include shot counts — fall back handled in model
+        'shots_home':             pd.array([pd.NA] * len(played), dtype='Int64'),
+        'shots_away':             pd.array([pd.NA] * len(played), dtype='Int64'),
+        'shots_on_target_home':   pd.array([pd.NA] * len(played), dtype='Int64'),
+        'shots_on_target_away':   pd.array([pd.NA] * len(played), dtype='Int64'),
+    })
 
-    rows = []
-    for m in finished:
-        try:
-            mid = m.get('id')
-            sh, sa, sot_h, sot_a = shot_cache.get(mid, (None, None, None, None))
-            rows.append({
-                'date':                   m['datetime'],
-                'home_team':              m['h']['title'],
-                'away_team':              m['a']['title'],
-                'xg_home':                float(m['xG']['h']),
-                'xg_away':                float(m['xG']['a']),
-                'shots_home':             sh,
-                'shots_away':             sa,
-                'shots_on_target_home':   sot_h,
-                'shots_on_target_away':   sot_a,
-            })
-        except (KeyError, ValueError, TypeError) as e:
-            print(f"  fetch_xg: skipping match {m.get('id', '?')} — {e}")
-
-    df = pd.DataFrame(rows)
-    if df.empty:
-        raise RuntimeError("fetch_xg_data: DataFrame is empty after processing.")
-
-    df['date'] = pd.to_datetime(df['date'])
+    result['date'] = pd.to_datetime(result['date'], dayfirst=False, errors='coerce')
+    result = result.dropna(subset=['date', 'xg_home', 'xg_away']).reset_index(drop=True)
 
     config.RAW_DIR.mkdir(parents=True, exist_ok=True)
     out_path = config.RAW_DIR / f'xg_data_{config.SEASON}.csv'
-    df.to_csv(out_path, index=False)
+    result.to_csv(out_path, index=False)
 
-    _validate_xg(df, out_path)
-    return df
+    _validate_xg(result, out_path)
+    return result
 
 
 def _validate_xg(df, path):
@@ -136,9 +130,6 @@ def _validate_xg(df, path):
     null_xg = df_check[['xg_home', 'xg_away']].isnull().any(axis=1).sum()
     if null_xg:
         raise ValueError(f"xg_data: {null_xg} rows have null xG values.")
-    shots_ok = not (df_check['shots_home'].isnull().all())
-    print(f"  Shots data present: {shots_ok}")
-    if shots_ok:
-        avg = df_check[['shots_home', 'shots_away']].mean().mean()
-        print(f"  Avg shots per team per match: {avg:.1f}")
+    avg_xg = df_check[['xg_home', 'xg_away']].mean().mean()
+    print(f"  Avg xG per team per match: {avg_xg:.2f}")
     print("Validation passed.")
