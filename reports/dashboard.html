@@ -59,6 +59,8 @@
   .stale-banner { background: #422006; border: 1px solid #d97706; border-radius: 8px;
                    padding: 0.9rem 1.2rem; margin-bottom: 1.5rem; color: #fcd34d;
                    font-size: 0.85rem; }
+  .table-scroll { overflow-x: auto; }
+  .recon-note { color: #94a3b8; font-size: 0.8rem; margin: 0.6rem 0 1rem; }
   .stale-banner strong { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; }
   .stale-banner ul { padding-left: 1.2rem; }
   .stale-banner li { margin-top: 0.25rem; }
@@ -78,6 +80,7 @@
 <div class="tab-nav">
   <button class="tab-btn active" onclick="showTab('pl')">P&amp;L Dashboard</button>
   <button class="tab-btn" onclick="showTab('upcoming')">Upcoming Bets</button>
+  <button class="tab-btn" onclick="showTab('recon')">Data Reconciliation</button>
 </div>
 
 <!-- ── P&L Dashboard tab ─────────────────────────────────────────────── -->
@@ -1177,6 +1180,38 @@
         </tr></tbody></table>
   </section>
 
+</div>
+
+<!-- ── Data Reconciliation tab ───────────────────────────────────────── -->
+<div id="tab-recon" class="tab-panel">
+
+  <section>
+    <h2>Data Sources</h2>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Source</th><th>Rows</th><th>Earliest entry</th><th>Most recent entry</th><th>Freshness</th></tr></thead>
+      <tbody><tr><td>Results (football-data.org)</td><td>140</td><td>2026-08-21</td><td>2026-12-06</td><td class="">up to date</td></tr><tr><td>xG / shots (football-data.co.uk)</td><td>130</td><td>2026-08-21</td><td>2026-12-03</td><td class="">3d behind results</td></tr><tr><td>Fixtures</td><td>19</td><td>2026-12-12</td><td>2026-12-20</td><td class="">up to date</td></tr><tr><td>Odds</td><td>20</td><td>2026-12-12</td><td>2026-12-21</td><td class="">up to date</td></tr><tr><td>Bet ledger</td><td>64</td><td>2026-05-01</td><td>2026-12-06</td><td class="">up to date</td></tr></tbody>
+    </table>
+    </div>
+    <p class="recon-note">xG rows with no matching result: <span class="win">0</span> (non-zero usually means a team-name or date mismatch between sources).</p>
+  </section>
+  <section>
+    <h2>Underlying Stats by Team</h2>
+    <p class="recon-note">Per-game averages from this season's results. xG, shots and SoT averages use only matches matched to the xG/shots source.
+    Ratings are the blended model outputs (1.0 = league average; for defence, lower is better).</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr>
+        <th>Team</th><th>Matches</th><th>First match</th><th>Last match</th>
+        <th>xG matches</th><th>xG coverage</th><th>First xG</th><th>Last xG</th>
+        <th>Goals For</th><th>Goals Ag.</th><th>xG For</th><th>xG Ag.</th>
+        <th>Shots For</th><th>SoT For</th><th>SoT Ag.</th>
+        <th>Home Att</th><th>Home Def</th><th>Away Att</th><th>Away Def</th>
+      </tr></thead>
+      <tbody><tr><td>AFC Bournemouth</td><td>14</td><td>2026-08-23</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-23</td><td>2026-12-02</td><td>1.43</td><td>1.21</td><td>1.86</td><td>1.24</td><td>14.2</td><td>5.1</td><td>3.2</td><td>0.943</td><td>0.864</td><td>1.178</td><td>0.991</td></tr><tr><td>Arsenal FC</td><td>14</td><td>2026-08-21</td><td>2026-12-06</td><td>13</td><td class="">93%</td><td>2026-08-21</td><td>2026-12-02</td><td>1.50</td><td>0.79</td><td>1.73</td><td>0.91</td><td>13.9</td><td>4.8</td><td>2.9</td><td>1.101</td><td>0.833</td><td>1.007</td><td>0.813</td></tr><tr><td>Aston Villa FC</td><td>14</td><td>2026-08-23</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-23</td><td>2026-12-02</td><td>1.50</td><td>1.64</td><td>1.44</td><td>1.68</td><td>13.3</td><td>4.0</td><td>4.7</td><td>0.966</td><td>1.101</td><td>1.182</td><td>1.096</td></tr><tr><td>Brentford FC</td><td>14</td><td>2026-08-22</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>1.86</td><td>0.93</td><td>1.63</td><td>1.56</td><td>13.6</td><td>3.9</td><td>4.6</td><td>1.061</td><td>0.868</td><td>1.103</td><td>1.013</td></tr><tr><td>Brighton & Hove Albion FC</td><td>14</td><td>2026-08-23</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-23</td><td>2026-12-02</td><td>1.86</td><td>0.71</td><td>1.88</td><td>1.38</td><td>17.3</td><td>5.5</td><td>3.4</td><td>1.188</td><td>0.787</td><td>0.999</td><td>0.855</td></tr><tr><td>Chelsea FC</td><td>14</td><td>2026-08-24</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-24</td><td>2026-12-02</td><td>1.93</td><td>1.71</td><td>1.32</td><td>1.56</td><td>14.1</td><td>5.6</td><td>5.3</td><td>1.148</td><td>1.078</td><td>1.003</td><td>1.059</td></tr><tr><td>Coventry City FC</td><td>14</td><td>2026-08-21</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-21</td><td>2026-12-01</td><td>1.14</td><td>1.93</td><td>1.10</td><td>1.60</td><td>11.7</td><td>3.9</td><td>4.5</td><td>1.026</td><td>1.080</td><td>0.805</td><td>1.166</td></tr><tr><td>Crystal Palace FC</td><td>14</td><td>2026-08-22</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>1.29</td><td>2.50</td><td>1.37</td><td>2.08</td><td>10.8</td><td>3.8</td><td>6.5</td><td>0.986</td><td>1.379</td><td>1.010</td><td>1.249</td></tr><tr><td>Everton FC</td><td>14</td><td>2026-08-22</td><td>2026-12-06</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>1.14</td><td>1.36</td><td>1.29</td><td>1.58</td><td>13.2</td><td>4.5</td><td>4.2</td><td>0.964</td><td>1.031</td><td>0.921</td><td>1.031</td></tr><tr><td>Fulham FC</td><td>14</td><td>2026-08-24</td><td>2026-12-06</td><td>13</td><td class="">93%</td><td>2026-08-24</td><td>2026-12-03</td><td>1.07</td><td>1.29</td><td>1.35</td><td>1.35</td><td>12.5</td><td>4.2</td><td>3.8</td><td>0.963</td><td>1.098</td><td>0.932</td><td>0.863</td></tr><tr><td>Hull City AFC</td><td>14</td><td>2026-08-22</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>1.36</td><td>1.00</td><td>1.12</td><td>1.46</td><td>10.9</td><td>3.6</td><td>5.3</td><td>0.950</td><td>1.009</td><td>0.990</td><td>0.878</td></tr><tr><td>Ipswich Town FC</td><td>14</td><td>2026-08-22</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-01</td><td>1.29</td><td>2.00</td><td>1.21</td><td>2.03</td><td>11.3</td><td>3.8</td><td>5.8</td><td>0.906</td><td>1.149</td><td>0.971</td><td>1.206</td></tr><tr><td>Leeds United FC</td><td>14</td><td>2026-08-22</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>1.36</td><td>0.86</td><td>1.47</td><td>1.13</td><td>13.3</td><td>4.0</td><td>4.0</td><td>1.050</td><td>0.821</td><td>0.957</td><td>0.902</td></tr><tr><td>Liverpool FC</td><td>14</td><td>2026-08-23</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-23</td><td>2026-12-02</td><td>1.50</td><td>1.07</td><td>1.88</td><td>1.17</td><td>18.2</td><td>5.2</td><td>3.4</td><td>1.049</td><td>0.908</td><td>1.106</td><td>0.934</td></tr><tr><td>Manchester City FC</td><td>14</td><td>2026-08-23</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-23</td><td>2026-12-02</td><td>1.93</td><td>1.21</td><td>1.88</td><td>1.20</td><td>14.7</td><td>5.0</td><td>3.8</td><td>1.111</td><td>0.980</td><td>1.132</td><td>0.897</td></tr><tr><td>Manchester United FC</td><td>14</td><td>2026-08-22</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>1.29</td><td>2.14</td><td>1.68</td><td>2.04</td><td>18.5</td><td>5.2</td><td>5.5</td><td>1.137</td><td>1.303</td><td>0.894</td><td>1.172</td></tr><tr><td>Newcastle United FC</td><td>14</td><td>2026-08-23</td><td>2026-12-06</td><td>13</td><td class="">93%</td><td>2026-08-23</td><td>2026-12-02</td><td>1.29</td><td>1.43</td><td>1.26</td><td>1.61</td><td>11.7</td><td>3.4</td><td>5.1</td><td>0.872</td><td>1.076</td><td>0.995</td><td>0.977</td></tr><tr><td>Nottingham Forest FC</td><td>14</td><td>2026-08-22</td><td>2026-12-05</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>0.93</td><td>1.29</td><td>1.55</td><td>1.31</td><td>15.6</td><td>3.7</td><td>3.6</td><td>0.818</td><td>0.856</td><td>1.037</td><td>1.020</td></tr><tr><td>Sunderland AFC</td><td>14</td><td>2026-08-22</td><td>2026-12-06</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-02</td><td>0.71</td><td>1.50</td><td>1.33</td><td>1.65</td><td>11.2</td><td>3.1</td><td>4.3</td><td>0.785</td><td>0.952</td><td>0.910</td><td>1.042</td></tr><tr><td>Tottenham Hotspur FC</td><td>14</td><td>2026-08-22</td><td>2026-12-06</td><td>13</td><td class="">93%</td><td>2026-08-22</td><td>2026-12-03</td><td>1.14</td><td>0.93</td><td>1.30</td><td>1.08</td><td>15.0</td><td>4.5</td><td>3.2</td><td>0.972</td><td>0.846</td><td>0.917</td><td>0.849</td></tr></tbody>
+    </table>
+    </div>
+  </section>
 </div>
 
 <p class="footer">Football Value Bot &mdash; Poisson model with recency weighting &amp; Dixon-Coles correction</p>
