@@ -1,5 +1,7 @@
 date,home_team,away_team,market,model_prob,model_prob_pct,odds_prob_pct,fractional_odds,ev,kelly_stake_gbp,bookmaker
-2026-12-13 16:30:00+00:00,Coventry City,Aston Villa,home,0.4198,42.0,27.8,13/5,0.5113,19.47,William Hill
-2026-12-13 14:00:00+00:00,Arsenal,Bournemouth,away,0.2545,25.4,19.0,17/4,0.3359,7.82,William Hill
-2026-12-12 15:00:00+00:00,Ipswich Town,Newcastle United,home,0.3603,36.0,28.6,5/2,0.2609,10.33,Paddy Power
-2026-12-12 17:30:00+00:00,Manchester City,Chelsea,away,0.2353,23.5,19.2,21/5,0.2237,5.27,Paddy Power
+2026-12-14 20:00:00+00:00,Hull City,Tottenham Hotspur,home,0.3779,37.8,22.2,7/2,0.7004,19.81,Paddy Power
+2026-12-13 16:30:00+00:00,Coventry City,Aston Villa,home,0.4147,41.5,27.8,13/5,0.4927,18.76,William Hill
+2026-12-13 19:00:00+00:00,Crystal Palace,Manchester United,home,0.4363,43.6,30.8,9/4,0.418,18.39,Unibet
+2026-12-13 14:00:00+00:00,Arsenal,Bournemouth,away,0.2567,25.7,19.0,17/4,0.3479,8.1,William Hill
+2026-12-12 15:00:00+00:00,Ipswich Town,Newcastle United,home,0.3565,35.6,28.6,5/2,0.2479,9.82,Paddy Power
+2026-12-12 17:30:00+00:00,Manchester City,Chelsea,away,0.2381,23.8,19.2,21/5,0.2379,5.61,Paddy Power
