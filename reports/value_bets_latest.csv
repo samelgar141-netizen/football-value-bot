@@ -1,7 +1,8 @@
 date,home_team,away_team,market,model_prob,model_prob_pct,odds_prob_pct,fractional_odds,ev,kelly_stake_gbp,bookmaker
-2026-12-14 20:00:00+00:00,Hull City,Tottenham Hotspur,home,0.3779,37.8,22.2,7/2,0.7004,19.81,Unibet
-2026-12-13 16:30:00+00:00,Coventry City,Aston Villa,home,0.4147,41.5,26.3,14/5,0.5757,20.35,Betway
-2026-12-13 19:00:00+00:00,Crystal Palace,Manchester United,home,0.4363,43.6,30.8,9/4,0.418,18.39,Unibet
-2026-12-13 14:00:00+00:00,Arsenal,Bournemouth,away,0.2567,25.7,18.2,9/2,0.4121,9.07,William Hill
-2026-12-13 14:00:00+00:00,Sunderland,Nottingham Forest,home,0.3593,35.9,26.3,14/5,0.3655,12.92,Paddy Power
-2026-12-12 15:00:00+00:00,Ipswich Town,Newcastle United,home,0.3565,35.6,28.6,5/2,0.2479,9.82,William Hill
+2026-12-19 15:00:00+00:00,Manchester City,Hull City,away,0.2756,27.6,9.1,10/1,2.0319,20.12,Betway
+2026-12-19 15:00:00+00:00,Manchester City,Hull City,draw,0.2672,26.7,14.3,6/1,0.8703,14.36,Betway
+2026-12-20 14:00:00+00:00,Brighton and Hove Albion,Ipswich Town,away,0.1419,14.2,10.5,17/2,0.3484,4.06,William Hill
+2026-12-21 20:00:00+00:00,Chelsea,Aston Villa,away,0.3927,39.3,29.4,12/5,0.3353,13.83,Paddy Power
+2026-12-19 15:00:00+00:00,Bournemouth,Coventry City,draw,0.2562,25.6,20.0,4/1,0.281,6.95,Betway
+2026-12-19 15:00:00+00:00,Bournemouth,Coventry City,away,0.1698,17.0,13.3,13/2,0.2734,4.16,Betway
+2026-12-20 16:30:00+00:00,Arsenal,Manchester United,draw,0.2186,21.9,18.2,9/2,0.2025,4.46,William Hill
